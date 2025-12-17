@@ -1,60 +1,52 @@
-# Python Artifacts
-python/*/lib/
-dist/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
+.installed.cfg
+*.egg
 
-# Test Output
-.coverage
-coverage/
-licenses.txt
-examples_notebooks/*/data
-tests/fixtures/cache
-tests/fixtures/*/cache
-tests/fixtures/*/output
-output/lancedb
-
-
-# Random
-.DS_Store
-*.log*
-.venv
-venv/
-.conda
-.tmp
-
+# 环境变量
 .env
-build.zip
+.env.local
+.env.*.local
 
-.turbo
-
-__pycache__
-
-.pipeline
-
-# Azurite
-temp_azurite/
-__azurite*.json
-__blobstorage*.json
-__blobstorage__/
-
-# Getting started example
-ragtest/
-.ragtest/
-.pipelines
-.pipeline
-
-
-# mkdocs
-site/
-
-# Docs migration
-docsite/
-.yarn/
-.pnp*
-
-# PyCharm
+# IDE
+.vscode/
 .idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
 
-# Jupyter notebook
-.ipynb_checkpoints/
+# 缓存和日志
+cache/
+logs/
+*.log
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 项目特定
+生物向量数据库/
+uv.lock

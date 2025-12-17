@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# 环境变量
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# 测试和文档
+tests/
+docs/
+examples_notebooks/
+
+# 缓存和日志
+cache/
+logs/
+*.log
+
+# 其他
+.DS_Store
+*.md
+LICENSE
+CHANGELOG.md
+CONTRIBUTING.md
+uv.lock
+.semversioner/
+scripts/
+unified-search-app/
+生物向量数据库/

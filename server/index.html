@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphRAG 生物学知识库查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-method {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .result-text {
+            line-height: 1.8;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        .error {
+            color: #e74c3c;
+            background: #fee;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .method-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 GraphRAG 生物学知识库</h1>
+            <p>基于知识图谱的智能查询系统</p>
+        </div>
+
+        <div class="content">
+            <form id="queryForm">
+                <div class="form-group">
+                    <label for="query">查询问题</label>
+                    <input 
+                        type="text" 
+                        id="query" 
+                        name="query" 
+                        placeholder="例如：这个数据库包含哪些主要的生物学主题？"
+                        required
+                    >
+                </div>
+
+                <div class="options-grid">
+                    <div class="form-group">
+                        <label for="method">查询方法</label>
+                        <select id="method" name="method">
+                            <option value="global">全局搜索 (Global)</option>
+                            <option value="local">本地搜索 (Local)</option>
+                            <option value="drift">漂移搜索 (Drift)</option>
+                            <option value="basic">基础搜索 (Basic)</option>
+                        </select>
+                        <div class="method-desc" id="methodDesc">适合需要整体理解数据集的问题</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="communityLevel">社区层级</label>
+                        <select id="communityLevel" name="communityLevel">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input 
+                            type="checkbox" 
+                            id="dynamicCommunity" 
+                            name="dynamicCommunity"
+                        >
+                        <label for="dynamicCommunity" style="margin: 0;">启用动态社区选择（仅全局搜索）</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    🔍 开始查询
+                </button>
+            </form>
+
+            <div class="result-container" id="resultContainer">
+                <div class="result-header">
+                    <span class="result-title">查询结果</span>
+                    <span class="result-method" id="resultMethod"></span>
+                </div>
+                <div class="result-text" id="resultText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        const methodDescriptions = {
+            'global': '适合需要整体理解数据集的问题',
+            'local': '适合关于特定实体或细节的问题',
+            'drift': '结合社区信息的本地搜索',
+            'basic': '基本的搜索方法'
+        };
+
+        // 更新方法描述
+        document.getElementById('method').addEventListener('change', function() {
+            document.getElementById('methodDesc').textContent = methodDescriptions[this.value];
+            
+            // 只有全局搜索才显示动态社区选项
+            const dynamicCheckbox = document.getElementById('dynamicCommunity');
+            if (this.value === 'global') {
+                dynamicCheckbox.disabled = false;
+                dynamicCheckbox.parentElement.style.opacity = '1';
+            } else {
+                dynamicCheckbox.disabled = true;
+                dynamicCheckbox.checked = false;
+                dynamicCheckbox.parentElement.style.opacity = '0.5';
+            }
+        });
+
+        // 表单提交
+        document.getElementById('queryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultText = document.getElementById('resultText');
+            const resultMethod = document.getElementById('resultMethod');
+            
+            // 获取表单数据
+            const formData = {
+                query: document.getElementById('query').value,
+                method: document.getElementById('method').value,
+                community_level: parseInt(document.getElementById('communityLevel').value),
+                dynamic_community_selection: document.getElementById('dynamicCommunity').checked
+            };
+            
+            // 显示加载状态
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '⏳ 查询中...';
+            resultContainer.classList.add('show');
+            resultText.innerHTML = '<div class="loading"><div class="spinner"></div>正在查询，请稍候...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultMethod.textContent = data.method.toUpperCase();
+                    resultText.textContent = data.result;
+                } else {
+                    resultText.innerHTML = `<div class="error">❌ 查询失败：${data.error}</div>`;
+                }
+            } catch (error) {
+                resultText.innerHTML = `<div class="error">❌ 网络错误：${error.message}<br><br>请确保后端服务已启动 (python server/app.py)</div>`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🔍 开始查询';
+            }
+        });
+    </script>
+</body>
+</html>

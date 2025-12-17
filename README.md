@@ -1,76 +1,160 @@
-# GraphRAG
+# GraphRAG 生物学知识库服务
 
-👉 [Microsoft Research Blog Post](https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/)<br/>
-👉 [Read the docs](https://microsoft.github.io/graphrag)<br/>
-👉 [GraphRAG Arxiv](https://arxiv.org/pdf/2404.16130)
+基于 GraphRAG 的生物学知识图谱查询微服务。
 
-<div align="left">
-  <a href="https://pypi.org/project/graphrag/">
-    <img alt="PyPI - Version" src="https://img.shields.io/pypi/v/graphrag">
-  </a>
-  <a href="https://pypi.org/project/graphrag/">
-    <img alt="PyPI - Downloads" src="https://img.shields.io/pypi/dm/graphrag">
-  </a>
-  <a href="https://github.com/microsoft/graphrag/issues">
-    <img alt="GitHub Issues" src="https://img.shields.io/github/issues/microsoft/graphrag">
-  </a>
-  <a href="https://github.com/microsoft/graphrag/discussions">
-    <img alt="GitHub Discussions" src="https://img.shields.io/github/discussions/microsoft/graphrag">
-  </a>
-</div>
+## 功能特性
 
-## Overview
+- 🔍 四种查询方式：全局搜索、本地搜索、漂移搜索、基础搜索
+- 🧬 生物学领域知识库
+- 🌐 Web 界面和 RESTful API
+- 🐳 Docker 容器化部署
+- ⚡ 异步处理，高性能
 
-The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs.
+## 快速开始
 
-To learn more about GraphRAG and how it can be used to enhance your LLM's ability to reason about your private data, please visit the <a href="https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/" target="_blank">Microsoft Research Blog Post.</a>
+### 使用 Docker（推荐）
 
-## Quickstart
+1. 拉取镜像：
+```bash
+docker pull crpi-925djdtsud86yqkr.cn-hangzhou.personal.cr.aliyuncs.com/hhc510105200301150090/simple_graphrag_service_biology:latest
+```
 
-To get started with the GraphRAG system we recommend trying the [command line quickstart](https://microsoft.github.io/graphrag/get_started/).
+2. 创建 `.env` 文件（参考 `.env.example`）：
+```bash
+cp .env.example .env
+# 编辑 .env 文件，填入你的 API 配置
+```
 
-## Repository Guidance
+3. 运行容器：
+```bash
+docker run -d \
+  --name graphrag-biology \
+  -p 8000:8000 \
+  --env-file .env \
+  crpi-925djdtsud86yqkr.cn-hangzhou.personal.cr.aliyuncs.com/hhc510105200301150090/simple_graphrag_service_biology:latest
+```
 
-This repository presents a methodology for using knowledge graph memory structures to enhance LLM outputs. Please note that the provided code serves as a demonstration and is not an officially supported Microsoft offering.
+4. 访问服务：
+- Web 界面: http://localhost:8000
+- API 文档: http://localhost:8000/docs
 
-⚠️ *Warning: GraphRAG indexing can be an expensive operation, please read all of the documentation to understand the process and costs involved, and start small.*
+### 使用 Docker Compose
 
-## Diving Deeper
+```bash
+# 创建 .env 文件
+cp .env.example .env
 
-- To learn about our contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md)
-- To start developing _GraphRAG_, see [DEVELOPING.md](./DEVELOPING.md)
-- Join the conversation and provide feedback in the [GitHub Discussions tab!](https://github.com/microsoft/graphrag/discussions)
+# 启动服务
+docker-compose up -d
 
-## Prompt Tuning
+# 查看日志
+docker-compose logs -f
 
-Using _GraphRAG_ with your data out of the box may not yield the best possible results.
-We strongly recommend to fine-tune your prompts following the [Prompt Tuning Guide](https://microsoft.github.io/graphrag/prompt_tuning/overview/) in our documentation.
+# 停止服务
+docker-compose down
+```
 
-## Versioning
+### 本地开发
 
-Please see the [breaking changes](./breaking-changes.md) document for notes on our approach to versioning the project.
+1. 安装依赖：
+```bash
+conda create -n graphrag python=3.11
+conda activate graphrag
+pip install -e .
+```
 
-*Always run `graphrag init --root [path] --force` between minor version bumps to ensure you have the latest config format. Run the provided migration notebook between major version bumps if you want to avoid re-indexing prior datasets. Note that this will overwrite your configuration and prompts, so backup if necessary.*
+2. 配置环境变量：
+```bash
+cp .env.example .env
+# 编辑 .env 文件
+```
 
-## Responsible AI FAQ
+3. 启动服务：
+```bash
+python server/app.py
+```
 
-See [RAI_TRANSPARENCY.md](./RAI_TRANSPARENCY.md)
+## API 使用
 
-- [What is GraphRAG?](./RAI_TRANSPARENCY.md#what-is-graphrag)
-- [What can GraphRAG do?](./RAI_TRANSPARENCY.md#what-can-graphrag-do)
-- [What are GraphRAG’s intended use(s)?](./RAI_TRANSPARENCY.md#what-are-graphrags-intended-uses)
-- [How was GraphRAG evaluated? What metrics are used to measure performance?](./RAI_TRANSPARENCY.md#how-was-graphrag-evaluated-what-metrics-are-used-to-measure-performance)
-- [What are the limitations of GraphRAG? How can users minimize the impact of GraphRAG’s limitations when using the system?](./RAI_TRANSPARENCY.md#what-are-the-limitations-of-graphrag-how-can-users-minimize-the-impact-of-graphrags-limitations-when-using-the-system)
-- [What operational factors and settings allow for effective and responsible use of GraphRAG?](./RAI_TRANSPARENCY.md#what-operational-factors-and-settings-allow-for-effective-and-responsible-use-of-graphrag)
+### 查询接口
 
-## Trademarks
+**POST** `/query`
 
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft
-trademarks or logos is subject to and must follow
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.
+请求体：
+```json
+{
+  "query": "这个数据库包含哪些主要的生物学主题？",
+  "method": "global",
+  "community_level": 2,
+  "dynamic_community_selection": false
+}
+```
 
-## Privacy
+响应：
+```json
+{
+  "success": true,
+  "method": "global",
+  "query": "这个数据库包含哪些主要的生物学主题？",
+  "result": "查询结果...",
+  "error": null
+}
+```
 
-[Microsoft Privacy Statement](https://privacy.microsoft.com/en-us/privacystatement)
+### 查询方法
+
+- `global`: 全局搜索 - 适合需要整体理解数据集的问题
+- `local`: 本地搜索 - 适合关于特定实体或细节的问题
+- `drift`: 漂移搜索 - 结合社区信息的本地搜索
+- `basic`: 基础搜索 - 基本的搜索方法
+
+## 环境变量配置
+
+| 变量名 | 说明 | 示例 |
+|--------|------|------|
+| GRAPHRAG_API_BASE | LLM API 基础 URL | https://api.openai.com/v1 |
+| GRAPHRAG_API_KEY | LLM API 密钥 | sk-xxx |
+| GRAPHRAG_MODEL_NAME | LLM 模型名称 | gpt-4 |
+| Embedding_API_BASE | 嵌入模型 API URL | https://api.openai.com/v1 |
+| Embedding_API_KEY | 嵌入模型 API 密钥 | sk-xxx |
+| Embedding_MODEL_NAME | 嵌入模型名称 | text-embedding-3-small |
+
+## 镜像构建
+
+### 本地构建
+```bash
+docker build -t graphrag-biology:local .
+```
+
+### 推送到阿里云
+```bash
+# 登录
+docker login --username=nick1329599640 crpi-925djdtsud86yqkr.cn-hangzhou.personal.cr.aliyuncs.com
+
+# 标记镜像
+docker tag graphrag-biology:local crpi-925djdtsud86yqkr.cn-hangzhou.personal.cr.aliyuncs.com/hhc510105200301150090/simple_graphrag_service_biology:v1.0.0
+
+# 推送
+docker push crpi-925djdtsud86yqkr.cn-hangzhou.personal.cr.aliyuncs.com/hhc510105200301150090/simple_graphrag_service_biology:v1.0.0
+```
+
+## CI/CD
+
+项目使用 GitHub Actions 自动构建和推送镜像到阿里云容器镜像服务。
+
+需要在 GitHub 仓库设置以下 Secrets：
+- `ALIYUN_USERNAME`: 阿里云账号用户名
+- `ALIYUN_PASSWORD`: 阿里云容器镜像服务密码
+
+每次推送到 main/master 分支或创建 tag 时，会自动触发构建和推送。
+
+## 技术栈
+
+- **后端**: FastAPI, GraphRAG
+- **前端**: HTML, CSS, JavaScript
+- **容器化**: Docker, Docker Compose
+- **CI/CD**: GitHub Actions
+
+## 许可证
+
+MIT License
