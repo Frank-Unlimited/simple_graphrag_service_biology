@@ -50,3 +50,7 @@ Thumbs.db
 # 项目特定
 生物向量数据库/
 uv.lock
+
+# 向量数据库（太大，不推送到 Git）
+output/lancedb/
+output/*.parquet
